@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { margin-bottom: 10px; }
+        .btn { padding: 6px 12px; text-decoration: none; color: white; border-radius: 3px; display: inline-block; }
+        .btn-secondary { background-color: #555; }
+        .stats { display: flex; gap: 15px; flex-wrap: wrap; margin: 15px 0; }
+        .card { border: 1px solid #ddd; border-radius: 5px; padding: 15px; min-width: 200px; }
+        .card h2 { margin-top: 0; font-size: 18px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; }
+        th, td { padding: 8px 10px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #4CAF50; color: white; }
+    </style>
+</head>
+<body>
+<h1>Inventory Dashboard</h1>
+<p>
+    <a th:href="@{/products}" class="btn btn-secondary">← Back to Products</a>
+</p>
+
+<div class="stats">
+    <div class="card">
+        <h2>Total Products</h2>
+        <p th:text="${totalProducts}">0</p>
+    </div>
+    <div class="card">
+        <h2>Total Inventory Value</h2>
+        <p th:text="${#numbers.formatDecimal(totalValue, 1, 'COMMA', 2, 'POINT')}">0.00</p>
+    </div>
+    <div class="card">
+        <h2>Average Product Price</h2>
+        <p th:text="${#numbers.formatDecimal(averagePrice, 1, 'COMMA', 2, 'POINT')}">0.00</p>
+    </div>
+</div>
+
+<h2>Products by Category</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Category</th>
+        <th>Count</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="entry : ${productsByCategory}">
+        <td th:text="${entry.key}">Category</td>
+        <td th:text="${entry.value}">0</td>
+    </tr>
+    <tr th:if="${#maps.isEmpty(productsByCategory)}">
+        <td colspan="2">No data.</td>
+    </tr>
+    </tbody>
+</table>
+
+<h2>Low stock products (quantity &lt; 10)</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Code</th>
+        <th>Quantity</th>
+        <th>Category</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="p : ${lowStockProducts}">
+        <td th:text="${p.name}">Name</td>
+        <td th:text="${p.productCode}">Code</td>
+        <td th:text="${p.quantity}">0</td>
+        <td th:text="${p.category}">Category</td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(lowStockProducts)}">
+        <td colspan="4">No low stock products.</td>
+    </tr>
+    </tbody>
+</table>
+
+<h2>Recent Products (last 5 added)</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Code</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Created At</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="p : ${recentProducts}">
+        <td th:text="${p.name}">Name</td>
+        <td th:text="${p.productCode}">Code</td>
+        <td th:text="${#numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+        <td th:text="${p.quantity}">0</td>
+        <td th:text="${#temporals.format(p.createdAt, 'yyyy-MM-dd HH:mm')}">2025-01-01</td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(recentProducts)}">
+        <td colspan="5">No recent products.</td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
